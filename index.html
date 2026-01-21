@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Qui és l’Impostor?</title>
+
+<style>
+body {
+  background:#111;
+  color:white;
+  font-family:Arial, sans-serif;
+  text-align:center;
+  padding:20px;
+}
+textarea, input, button {
+  width:90%;
+  max-width:400px;
+  margin:10px auto;
+  padding:12px;
+  font-size:16px;
+}
+button {
+  background:#00e0ff;
+  color:black;
+  font-weight:bold;
+}
+.card {
+  background:#222;
+  padding:20px;
+  border-radius:10px;
+}
+.hidden { display:none; }
+</style>
+</head>
+
+<body>
+
+<h1>🕵️‍♂️ Qui és l’Impostor?</h1>
+
+<div id="setup" class="card">
+  <p>Paraules (una per línia)</p>
+  <textarea id="words" rows="6"></textarea>
+
+  <input id="players" type="number" min="3" placeholder="Nombre de jugadors">
+
+  <button onclick="startGame()">Començar joc</button>
+</div>
+
+<div id="game" class="card hidden">
+  <h2 id="playerTitle"></h2>
+  <p id="roleText"></p>
+  <button onclick="nextPlayer()">Següent</button>
+</div>
+
+<div id="end" class="card hidden">
+  <h2>🎉 Joc preparat!</h2>
+  <button onclick="location.reload()">Nova partida</button>
+</div>
+
+<script>
+var roles = [];
+var currentPlayer = 0;
+
+// carregar dades guardades
+window.onload = function () {
+  var w = localStorage.getItem("words");
+  var p = localStorage.getItem("players");
+  if (w) document.getElementById("words").value = w;
+  if (p) document.getElementById("players").value = p;
+};
+
+function startGame() {
+
+  var wordsText = document.getElementById("words").value;
+  var playersVal = document.getElementById("players").value;
+
+  if (!wordsText || !playersVal) {
+    alert("Omple tots els camps");
+    return;
+  }
+
+  var words = wordsText.split("\n").map(function(w){
+    return w.trim();
+  }).filter(function(w){
+    return w !== "";
+  });
+
+  var players = Number(playersVal);
+  if (players < 3) {
+    alert("Mínim 3 jugadors");
+    return;
+  }
+
+  localStorage.setItem("words", wordsText);
+  localStorage.setItem("players", players);
+
+  var options = [];
+  if (players > 1) options.push(1);
+  if (players > 2) options.push(2);
+  if (players > 7) options.push(7);
+  if (options.length === 0) options = [1];
+
+  var impostors = options[Math.floor(Math.random() * options.length)];
+  var secret = words[Math.floor(Math.random() * words.length)];
+
+  roles = new Array(players).fill("Paraula: " + secret);
+
+  var placed = 0;
+  while (placed < impostors) {
+    var i = Math.floor(Math.random() * players);
+    if (roles[i] !== "IMPOSTOR 😈") {
+      roles[i] = "IMPOSTOR 😈";
+      placed++;
+    }
+  }
+
+  document.getElementById("setup").classList.add("hidden");
+  document.getElementById("game").classList.remove("hidden");
+  currentPlayer = 0;
+  showPlayer();
+}
+
+function showPlayer() {
+  document.getElementById("playerTitle").innerText =
+    "Jugador " + (currentPlayer + 1);
+  document.getElementById("roleText").innerText =
+    roles[currentPlayer];
+}
+
+function nextPlayer() {
+  currentPlayer++;
+  if (currentPlayer >= roles.length) {
+    document.getElementById("game").classList.add("hidden");
+    document.getElementById("end").classList.remove("hidden");
+  } else {
+    showPlayer();
+  }
+}
+</script>
+
+</body>
+</html>
